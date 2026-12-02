@@ -235,28 +235,28 @@ def invoke_all_node_checks(  # noqa: PLR0912, PLR0913, PLR0915
     if node == constants.node_types.Comment_Single:
         match language:
             case constants.languages.Java:
-                func = comments.count_singleline_java_comment
+                func = nodes.count_singleline_java_comment
             case constants.languages.Python:
-                func = comments.count_singleline_python_comment
+                func = nodes.count_singleline_python_comment
             case constants.languages.CPP:
-                func = comments.count_singleline_cpp_comment
+                func = nodes.count_singleline_cpp_comment
             case constants.languages.C:
-                func = comments.count_singleline_c_comment
+                func = nodes.count_singleline_c_comment
             case constants.languages.JavaScript:
-                func = comments.count_singleline_javascript_comment
+                func = nodes.count_singleline_javascript_comment
     # check multiple-line comments
     elif node == constants.node_types.Comment_Multi:
         match language:
             case constants.languages.Java:
-                func = comments.count_multiline_java_comment
+                func = nodes.count_multiline_java_comment
             case constants.languages.Python:
-                func = comments.count_multiline_python_comment
+                func = nodes.count_multiline_python_comment
             case constants.languages.CPP:
-                func = comments.count_multiline_cpp_comment
+                func = nodes.count_multiline_cpp_comment
             case constants.languages.C:
-                func = comments.count_multiline_c_comment
+                func = nodes.count_multiline_c_comment
             case constants.languages.JavaScript:
-                func = comments.count_multiline_javascript_comment
+                func = nodes.count_multiline_javascript_comment
     elif node == constants.node_types.Func_Def:
         match language:
             case constants.languages.Java:

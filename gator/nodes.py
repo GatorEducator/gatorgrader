@@ -35,7 +35,7 @@ def count_comments_java(node_to_count, types):
 
 def count_comments_python(node_to_count, types, node_list, c):
     """Count python comments, handling how multiline comments are parsed."""
-    if node_to_count == "Comment_Multi":
+    if node_to_count == "Comment_Single":
         return types.count("comment")
     else:
         comment_count = 0
