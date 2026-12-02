@@ -7,17 +7,21 @@ from gator import constants, util
 
 def is_git_repository(repository_path):
     """Return True if repository_path contains a Git repository, False otherwise."""
-    # attempt to create a repository using GitPython
+    # a missing path, a file, and a directory that is not a repository are
+    # all indistinguishable from the caller's point of view: in each case
+    # it is not safe to inspect Git attributes, so return False.
     try:
         # it was possible to create the repository, so it must exist
         # this means that the function should return True
         # because it is safe to inspect attributes of this repository
         _ = git.Repo(repository_path).git_dir
         return True
-    # it was not possible to create the repository, so it does not exist
-    # this means that the function should return False to signal
-    # that it is not safe to inspect Git attributes in this non-repo
-    except git.exc.InvalidGitRepositoryError:
+    # GitPython raises NoSuchPathError for a path that does not exist and
+    # InvalidGitRepositoryError for an existing path that is not a repository
+    # (including a file). Both are GitError subclasses, so catching the
+    # parent keeps this predicate total: any ordinary bad path answers False
+    # instead of propagating an exception.
+    except git.exc.GitError:
         return False
 
 
