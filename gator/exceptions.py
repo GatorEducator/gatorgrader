@@ -24,7 +24,8 @@ class InvalidSystemArgumentsError(Exception):
 class InvalidCheckError(InvalidSystemArgumentsError):
     """The check is invalid."""
 
-    def __init__(self, arguments, check_name):
+    def __init__(self, arguments, check_name, reason=None):
         """Initialize the InvalidCheckError."""
         super().__init__(arguments)
         self.check_name = check_name.strip()
+        self.reason = reason
