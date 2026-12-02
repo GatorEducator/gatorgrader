@@ -78,6 +78,11 @@ languages = create_constants(
     "languages", "Java", "Python", "CPP", "C", "JavaScript"
 )
 
+# define the node types that can be counted
+node_types = create_constants(
+    "node_types", "Comment_Single", "Comment_Multi", "Func_Def"
+)
+
 # define the markdown indicators
 markdown = create_constants(
     "markdown", Paragraph="paragraph", Softbreak="softbreak"
