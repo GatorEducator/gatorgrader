@@ -51,6 +51,25 @@ def test_detect_not_git_repository(tmpdir):
     assert detected_git_repository is False
 
 
+def test_detect_missing_path_is_not_git_repository(tmpdir):
+    """Ensure that a non-existent path is reported as not a repository."""
+    missing = str(tmpdir.join("definitely-not-here"))
+    assert repository.is_git_repository(missing) is False
+
+
+def test_detect_file_is_not_git_repository(tmpdir):
+    """Ensure that a file, rather than a directory, is not a repository."""
+    a_file = tmpdir.join("a-file.txt")
+    a_file.write("content")
+    assert repository.is_git_repository(str(a_file)) is False
+
+
+def test_get_commits_for_missing_path_returns_no_commits(tmpdir):
+    """Ensure that get_commits does not raise for a non-existent path."""
+    missing = str(tmpdir.join("definitely-not-here"))
+    assert repository.get_commits(missing) == []
+
+
 def test_detect_git_repository(tmpdir):
     """Ensure that it is possible to detect that a directory is not a Git repository."""
     # create a Git repository using GitPython
