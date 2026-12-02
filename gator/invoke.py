@@ -230,7 +230,7 @@ def invoke_all_node_checks(  # noqa: PLR0912, PLR0913, PLR0915
     actual_count = 0
     comment_count_details = {}
     func = None
-    
+
     # check single-line comments
     if node == constants.node_types.Comment_Single:
         match language:
