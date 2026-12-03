@@ -78,7 +78,10 @@ languages = create_constants("languages", "Java", "Python")
 
 # define the markdown indicators
 markdown = create_constants(
-    "markdown", Paragraph="paragraph", Softbreak="softbreak"
+    "markdown",
+    Paragraph="paragraph",
+    Softbreak="softbreak",
+    Linebreak="linebreak",
 )
 
 # define the markers for files and output
