@@ -130,10 +130,12 @@ recent version of Python versions 3.6 and 3.7.
 
 The developers of GatorGrader use [Snoop](https://github.com/alexmojaki/snoop)
 to support interactive debugging in circumstances when, say, a test case fails
-or the program crashes during manual testing. You can enable Snoop-based
-debugging for a specific Python module by adding the following code to the top
-of the file, substituting `rrt` for a [color
-scheme](https://help.farbox.com/pygments.html) that you enjoy using.
+or the program crashes during manual testing. Run the command with Snoop
+available using `uv run --with snoop`, for example
+`uv run --with snoop pytest tests/`. You can enable Snoop-based debugging for
+a specific Python module by adding the following code to the top of the file,
+substituting `rrt` for a [color scheme](https://help.farbox.com/pygments.html)
+that you enjoy using.
 
 ```python
 import snoop
