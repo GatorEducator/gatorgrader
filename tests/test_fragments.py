@@ -150,6 +150,14 @@ def test_words_different_min_counts(
     assert actual_count == expected_count
 
 
+@pytest.mark.parametrize("line_break", ["  \n", "\\\n"])
+def test_hard_line_break_separates_words(line_break):
+    """Keep words on either side of a hard break in the same paragraph."""
+    writing = f"first{line_break}second\n\none two three"
+    assert fragments.count_minimum_words(writing) == (2, {1: 2, 2: 3})
+    assert fragments.count_total_words(writing) == (5, {1: 2, 2: 3})
+
+
 @pytest.mark.parametrize(
     "writing_string,expected_count",
     [

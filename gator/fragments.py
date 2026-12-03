@@ -46,9 +46,11 @@ def get_paragraphs(contents):
                 # stop saving paragraph contents, as the paragraph had ended
                 # start a search for a new paragraph
                 mode_looking = True
-            # if the subnode literal has contents,
-            # or it is a softbreak, add them to paragraph_content
-            if subnode.t == constants.markdown.Softbreak:
+            # Keep words separated across soft and hard Markdown line breaks.
+            if subnode.t in (
+                constants.markdown.Softbreak,
+                constants.markdown.Linebreak,
+            ):
                 paragraph_content += constants.markers.Newline
             elif subnode.literal is not None:
                 paragraph_content += subnode.literal
