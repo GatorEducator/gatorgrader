@@ -74,7 +74,14 @@ help = create_constants(
 )
 
 # define the programming languages for comment checks
-languages = create_constants("languages", "Java", "Python")
+languages = create_constants(
+    "languages", "Java", "Python", "CPP", "C", "JavaScript"
+)
+
+# define the node types that can be counted
+node_types = create_constants(
+    "node_types", "Comment_Single", "Comment_Multi", "Func_Def"
+)
 
 # define the markdown indicators
 markdown = create_constants(
