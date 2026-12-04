@@ -59,7 +59,9 @@ def count_comments_other(node_to_count, comments):
                 comment_count += 1
     return comment_count
 
+
 def count_by_node(node_to_count, lang, types):
+    """Count nodes from list of all nodes in source code by type and language."""
     if node_to_count == "Func_Def":
         match lang:
             case "Python" | "CPP" | "C":
@@ -93,15 +95,18 @@ def parse_tree_sitter(code, language, node_to_count="Comment_Single"):
     node_types = []
     coms = get_node_types(tree.root_node, node_types)
 
-    if node_to_count == "Comment_Single" or node_to_count == "Comment_Multi":
+    if node_to_count in {"Comment_Single", "Comment_Multi"}:
         if language == "Java":
             return count_comments_java(node_to_count, node_types)
         elif language == "Python":
-            return count_comments_python(node_to_count, node_types, nodes, code)
+            return count_comments_python(
+                node_to_count, node_types, nodes, code
+            )
         else:
             return count_comments_other(node_to_count, coms)
     else:
         return count_by_node(node_to_count, language, node_types)
+
 
 def count_singleline_java_comment(contents):
     """Count the number of singleline Java comments in the code."""

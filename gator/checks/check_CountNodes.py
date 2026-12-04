@@ -69,7 +69,7 @@ def get_parser():
         choices=[
             constants.node_types.Comment_Single,
             constants.node_types.Comment_Multi,
-            constants.node_types.Func_Def
+            constants.node_types.Func_Def,
         ],
         help="language for the multiple-line comments",
     )

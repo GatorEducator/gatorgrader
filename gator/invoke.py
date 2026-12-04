@@ -222,6 +222,7 @@ def invoke_all_comment_checks(  # noqa: PLR0912, PLR0913, PLR0915
     report_result(met_or_exceeded_count, message, diagnostic)
     return met_or_exceeded_count
 
+
 def invoke_all_node_checks(  # noqa: PLR0912, PLR0913, PLR0915
     filecheck, directory, expected_count, language, node, exact=False
 ):
@@ -363,6 +364,7 @@ def invoke_all_node_checks(  # noqa: PLR0912, PLR0913, PLR0915
     )
     report_result(met_or_exceeded_count, message, diagnostic)
     return met_or_exceeded_count
+
 
 def invoke_all_paragraph_checks(
     filecheck, directory, expected_count, exact=False
