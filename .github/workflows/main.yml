@@ -1,11 +1,10 @@
 # This GitHub Actions workflow contains four jobs:
-# -- First, Lint Code runs on Ubuntu with Python 3.10, 3.11, 3.12, 3.13, and 3.14
+# -- First, Lint Code runs on Ubuntu with Python 3.13, 3.14, and 3.15
 # to check the code for formatting and linting defects using the uv lint task.
-# -- Second, Test uses a strategy matrix to test the code with different
-# operating systems (Ubuntu, macOS, Windows) and Python versions (3.10,
-# 3.11, 3.12, 3.13, 3.14), using the uv test task.
-# -- Third, Test Coverage runs on Ubuntu with Python 3.10, 3.11, 3.12, 3.13, and
-# 3.14 to check that test coverage meets the minimum threshold.
+# -- Second, Test runs on Ubuntu, macOS, and Windows with Python 3.13, 3.14,
+# and 3.15 using the uv test task.
+# -- Third, Test Coverage runs on Ubuntu with Python 3.13, 3.14, and 3.15
+# to check that test coverage meets the minimum threshold.
 # -- Fourth, Lint Markdown uses the latest Ubuntu image and markdownlint to
 # check markdown files for defects.
 
@@ -20,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.13", "3.14", "3.15"]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -44,7 +43,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.13", "3.14", "3.15"]
     env:
       OS: ${{ matrix.os }}
       PYTHON: ${{ matrix.python-version }}
@@ -70,7 +69,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.13", "3.14", "3.15"]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
