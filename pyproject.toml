@@ -55,6 +55,7 @@ dev = [
     "ruff>=0.15.21",
     "pytest-xdist>=3.5.0",
     "pytest-cov>=3.0.0",
+    "PyYAML>=6.0,<7",
 ]
 
 [tool.taskipy.variables]

@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13, <4.0"
 
 [[package]]
@@ -239,6 +239,7 @@ dev = [
     { name = "pytest-cov" },
     { name = "pytest-sugar" },
     { name = "pytest-xdist" },
+    { name = "pyyaml" },
     { name = "radon" },
     { name = "ruff" },
     { name = "snoop" },
@@ -274,6 +275,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=3.0.0" },
     { name = "pytest-sugar", specifier = ">=0.9.5,<0.10" },
     { name = "pytest-xdist", specifier = ">=3.5.0" },
+    { name = "pyyaml", specifier = ">=6.0,<7" },
     { name = "radon", specifier = ">=5.1.0,<6.0" },
     { name = "ruff", specifier = ">=0.15.21" },
     { name = "snoop", specifier = ">=0.4.1,<0.5" },
