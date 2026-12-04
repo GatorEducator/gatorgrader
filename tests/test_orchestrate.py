@@ -1,9 +1,11 @@
 """Test cases for the orchestrate module."""
 
+import json
+from unittest.mock import Mock
+
 import pytest
 
 from gator import orchestrate
-from gator.checks import check_CountFileWords
 from gator.checks import check_CountFileWords
 
 
@@ -462,4 +464,88 @@ def test_validate_only_reports_missing_checker_dependency(monkeypatch, capsys):
     assert error.value.code == 2
     assert "Required checker dependency is unavailable" in captured.out
     assert "checker_dependency" in captured.out
+    assert captured.err == ""
+
+
+def test_validate_only_json_skips_command(tmp_path, monkeypatch, capsys):
+    """Validate the command, then run it normally to verify its side effect."""
+    monkeypatch.chdir(tmp_path)
+    marker = tmp_path / "marker.txt"
+    command = ["ExecuteCommand", "--command", "echo checked > marker.txt"]
+    exit_code = orchestrate.main_cli(
+        [
+            "--validate-only",
+            "--json",
+            "--description",
+            "Write [marker]",
+            *command,
+        ]
+    )
+    captured = capsys.readouterr()
+    result = json.loads(captured.out)
+    assert exit_code == 0
+    assert result["outcome"] is True
+    assert result["check"] == "Write [marker]"
+    assert "No checker action was run" in result["diagnostic"]
+    assert captured.err == ""
+    assert not marker.exists()
+
+    assert orchestrate.main_cli(command) == 0
+    assert marker.read_text().strip() == "checked"
+
+
+@pytest.mark.parametrize(
+    "commandline_arguments, diagnostic",
+    [
+        (
+            ["CountCommits", "--count", "-1"],
+            "count must be a non-negative integer",
+        ),
+        (["UnknownChecker"], "UnknownChecker is not a valid check"),
+        (["--checkerdir", "missing-checks", "CountCommits"], "--checkerdir"),
+        (["--description", "", "CountCommits"], "--description"),
+    ],
+)
+def test_validate_only_json_errors(commandline_arguments, diagnostic, capsys):
+    """Return one JSON report and exit code 2 for invalid arguments."""
+    with pytest.raises(SystemExit) as error:
+        orchestrate.main_cli(
+            ["--validate-only", "--json", *commandline_arguments]
+        )
+    captured = capsys.readouterr()
+    result = json.loads(captured.out)
+    assert error.value.code == 2
+    assert result["outcome"] is False
+    assert diagnostic in result["diagnostic"]
+    assert captured.err == ""
+
+
+@pytest.mark.parametrize(
+    "parser_error, diagnostic",
+    [
+        (None, "checker get_parser must return an ArgumentParser"),
+        (
+            ModuleNotFoundError(name="checker_dependency"),
+            "Required checker dependency is unavailable: checker_dependency",
+        ),
+    ],
+)
+def test_validate_only_json_reports_checker_parser_errors(
+    parser_error, diagnostic, monkeypatch, capsys
+):
+    """Report a checker parser failure in the same JSON format."""
+    monkeypatch.setattr(
+        check_CountFileWords,
+        "get_parser",
+        Mock(return_value=None, side_effect=parser_error),
+    )
+    with pytest.raises(SystemExit) as error:
+        orchestrate.main_cli(["--validate-only", "--json", "CountFileWords"])
+    captured = capsys.readouterr()
+    assert error.value.code == 2
+    assert json.loads(captured.out) == {
+        "check": "CountFileWords",
+        "outcome": False,
+        "diagnostic": diagnostic,
+    }
     assert captured.err == ""

@@ -29,25 +29,66 @@ REPORT = sys.modules[constants.modules.Report]
 OUTPUT_TYPE = getattr(REPORT, constants.outputs.Text)
 
 
+def display_validation_result(parsed_arguments, result):
+    """Display a validation report as text or a single JSON document."""
+    output_type = report.JSON if parsed_arguments.json else report.TEXT
+    sys.stdout.write(report.output(result, output_type) + "\n")
+
+
+def display_validation_error(parsed_arguments, error):
+    """Report why the requested check could not be validated."""
+    if isinstance(error, InvalidCheckArgumentsError):
+        diagnostic = (
+            f"Incorrect check arguments.\n{error.error}\n{error.usage}"
+        )
+    elif isinstance(error, InvalidCheckError):
+        diagnostic = (
+            error.reason or f"{error.check_name} is not a valid check."
+        )
+    elif (
+        parsed_arguments.description is not None
+        and not description.is_valid_description(parsed_arguments.description)
+    ):
+        diagnostic = (
+            "--description must be nonempty and contain no double quotes."
+        )
+    else:
+        diagnostic = f"--checkerdir must be an existing directory: {parsed_arguments.checkerdir}"
+    result = report.create_result(parsed_arguments.check, False, diagnostic)
+    display_validation_result(parsed_arguments, result)
+
+
 def main_cli(system_arguments: List[str]) -> int:
     """Orchestrate a full execution of the specified check, printing diagnostic information and output to the terminal."""
     passed = False
     try:
         # Execute the pipeline
-        passed = perform_check(*perform_system_configuration(system_arguments))
+        parsed_arguments, remaining_arguments = perform_system_configuration(
+            system_arguments
+        )
+        passed = perform_check(parsed_arguments, remaining_arguments)
+        if parsed_arguments.validate_only:
+            display_validation_result(parsed_arguments, report.get_result())
+            return leave.get_code(passed)
         # Produce the output
         produced_output = report.output(report.get_result(), OUTPUT_TYPE)
         # Display the output
         display.message(produced_output)
     except InvalidSystemArgumentsError as error:
         # Display the incorrect arguments message
-        display.incorrect_system_arguments_message(error)
-        display.help_reminder()
+        if error.arguments.validate_only:
+            display_validation_error(error.arguments, error)
+        else:
+            display.incorrect_system_arguments_message(error)
+            display.help_reminder()
         run.run_exit(constants.arguments.Incorrect)
     except InvalidCheckArgumentsError as error:
         # Display the invalid check message
-        display.incorrect_check_arguments_message(error)
-        display.help_reminder()
+        if parsed_arguments.validate_only:
+            display_validation_error(parsed_arguments, error)
+        else:
+            display.incorrect_check_arguments_message(error)
+            display.help_reminder()
         run.run_exit(constants.arguments.Incorrect)
     # Section: Return control back to __main__ in gatorgrader
     # Only step: determine the correct exit code for the checks
@@ -75,14 +116,16 @@ def perform_system_configuration(system_arguments):
     """Parse the specified command-line arguments and perform system configuration, validation, and welcoming."""
     parsed_arguments, remaining_arguments = arguments.parse(system_arguments)
     # Display the welcome message if the user did not specify the --nowelcome flag
-    if parsed_arguments.nowelcome is not True:
+    if not parsed_arguments.nowelcome and not (
+        parsed_arguments.validate_only and parsed_arguments.json
+    ):
         display.welcome_message()
     # Report if the system arguments are not valid
     if arguments.verify(parsed_arguments) is False:
         raise InvalidSystemArgumentsError(parsed_arguments)
 
     # Configure the output type to be JSON if the user specified the --json flag
-    if parsed_arguments.json is True:
+    if parsed_arguments.json and not parsed_arguments.validate_only:
         # pylint: disable=global-statement
         global OUTPUT_TYPE  # noqa: PLW0603
         OUTPUT_TYPE = getattr(REPORT, constants.outputs.Json)
@@ -148,11 +191,7 @@ def perform_check(parsed_arguments, remaining_arguments):
             plan += ". " + "; ".join(validation_notes)
         plan += ". No checker action was run."
         passed = True
-        report.set_result(
-            plan,
-            passed,
-            constants.markers.No_Diagnostic,
-        )
+        report.set_result(check_name, passed, plan)
     else:
         # Perform the check
         passed = check.act(parsed_arguments, remaining_arguments)
