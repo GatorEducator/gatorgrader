@@ -52,16 +52,9 @@ all of GatorGrader's contributors adhere.
 
 ### Development Environment
 
-If you want to participate in the development of GatorGrader, the project
-maintainers suggest the use of [Pyenv](https://github.com/pyenv/pyenv) to
-install the latest release of Python 3.6 and/or Python 3.7. In addition to
-installing [Git](https://git-scm.com/) to access the project's GitHub
-repository, you should also install [Pipenv](https://github.com/pypa/pipenv) for
-its support of package and virtual environment management. The project's
-maintainers do not require the use of a specific text editor on integrated
-development environment. Once you have installed Git, Pyenv, and Pipenv, you can
-type the following command in your terminal window to clone GatorGrader's GitHub
-repository:
+GatorGrader requires Python 3.13 or later. Install [Git](https://git-scm.com/)
+and [uv](https://docs.astral.sh/uv/) to manage the repository, Python, and
+development dependencies. Clone the repository with:
 
 ```bash
 git clone https://github.com/GatorEducator/gatorgrader.git
@@ -72,9 +65,8 @@ suggest that you fork its GitHub repository and use it for the work that you
 intend to contribute. If you plan to develop new features for GatorGrader then
 you will want to run the tool's test suite in
 [Pytest](https://github.com/pytest-dev/pytest). Therefore, you will need to
-install the developer dependencies by typing `pipenv install --dev` in the
-directory that contains GatorGrader. If you want to use GatorGrader, then you
-can type `pipenv install`.
+install the developer dependencies by running `uv sync` in the directory that
+contains GatorGrader.
 
 ### Automated Testing
 
@@ -84,7 +76,7 @@ test suite. If you want to run the test suite to see if the test cases are
 passing, then you can type this command in a terminal window.
 
 ```bash
-pipenv run test
+uv run task test
 ```
 
 ### Test Coverage
@@ -99,32 +91,29 @@ are not currently covered by the tests, you can type this command in a terminal
 window.
 
 ```bash
-pipenv run cover
+uv run task cover
 ```
 
 ### Code Linting
 
-The developers of GatorGrader use linting and code formatting tools such as
-[Pylint](https://github.com/PyCQA/pylint),
-[Pydocstyle](https://github.com/PyCQA/pydocstyle), and
-[Black](https://github.com/python/black). Please make sure that the source code
+The developers of GatorGrader use Ruff and other tools for linting and code
+formatting. Please make sure that the source code
 in your pull request fully adheres to the project's coding standard as enforced
 by all of the automated linting tools. If it is not possible for you to maintain
 compliance with the checks made by these tools, then please document the
 circumstances in your pull request. If you have installed GatorGrader's
-development dependencies with Pipenv, you can run all of the linters by typing
+development dependencies with uv, you can run all of the linters by typing
 this command in a terminal window.
 
 ```bash
-pipenv run lint --check
+uv run task lint
 ```
 
 ### Continuous Integration
 
-GatorGrader is a Python 3 application that the developers build and test in
-Linux and MacOS on Travis CI and in Windows on AppVeyor. Whenever feasible, we
-run all tests and checks on all three of these operating systems and the most
-recent version of Python versions 3.6 and 3.7.
+GitHub Actions runs lint and coverage checks on Ubuntu with Python 3.13,
+3.14, and 3.15. The test matrix runs these Python versions on Linux, macOS,
+and Windows.
 
 ### Program Debugging
 

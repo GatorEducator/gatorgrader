@@ -87,6 +87,8 @@ Classroom](https://classroom.github.com/) to effectively handle those tasks.
 
 ## Installing GatorGrader
 
+GatorGrader requires Python 3.13 or later.
+
 Installing GatorGrader is not necessary if you intend to use it through [GatorGrade](https://github.com/GatorEducator/gatorgrade).
 If you want to participate in the development of GatorGrader, you should
 first install [Git](https://git-scm.com/) to access the project's GitHub
@@ -145,10 +147,10 @@ uv python pin <python-version>
 uv run task test
 ```
 
-For example, to test with Python 3.12:
+For example, to test with Python 3.13:
 
 ```bash
-uv python pin 3.12
+uv python pin 3.13
 uv run task test
 ```
 
