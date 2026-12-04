@@ -62,6 +62,12 @@ def parse(args):
         action="store_true",
     )
 
+    parser.add_argument(
+        constants.commandlines.Validate_Only,
+        help=constants.help.Validate_Only,
+        action="store_true",
+    )
+
     # NOWELCOME: do not display the welcome message?
     # REQUIRED? No
     # CORRECT WHEN: always, only changes output on screen

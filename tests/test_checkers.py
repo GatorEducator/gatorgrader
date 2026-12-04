@@ -153,6 +153,15 @@ def test_check_function_verification_list(commandline_arguments, load_check):
         )
 
 
+def test_check_function_verification_requires_callables():
+    """Checker contract functions must be callable, not just present."""
+
+    class InvalidChecker:
+        act = None
+
+    assert checkers.verify_check_function(InvalidChecker(), "act") is False
+
+
 def test_argument_not_none_verification():
     """Ensure that checking of the arguments is not None is working correctly."""
     assert (

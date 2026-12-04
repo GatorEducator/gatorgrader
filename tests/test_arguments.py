@@ -161,3 +161,19 @@ def test_help_produces_output(capsys):
     assert "usage:" in captured.out
     assert "all checks:" in captured.out
     assert "internal checks:" in captured.out
+
+
+@pytest.mark.parametrize(
+    "commandline_arguments, validate_only",
+    [
+        (["CountCommits", "--count", "3"], False),
+        (["--validate-only", "CountCommits", "--count", "3"], True),
+        (["CountCommits", "--count", "3", "--validate-only"], True),
+    ],
+)
+def test_validate_only_argument(commandline_arguments, validate_only):
+    """Keep the validation flag separate from the checker's arguments."""
+    parsed, remaining = arguments.parse(commandline_arguments)
+    assert parsed.validate_only is validate_only
+    assert parsed.check == "CountCommits"
+    assert remaining == ["--count", "3"]

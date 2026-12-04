@@ -134,6 +134,7 @@ def test_commandlines_constant_defined():
     assert constants.commandlines.Checker_Dir == "--checkerdir"
     assert constants.commandlines.No_Welcome == "--nowelcome"
     assert constants.commandlines.Json == "--json"
+    assert constants.commandlines.Validate_Only == "--validate-only"
     assert constants.commandlines.Check == "check"
 
 
@@ -145,6 +146,10 @@ def test_help_constant_defined():
     )
     assert constants.help.No_Welcome == "do not display the welcome message"
     assert constants.help.Json == "print the status report in JSON"
+    assert (
+        constants.help.Validate_Only
+        == "validate checker arguments without running the check"
+    )
     assert (
         constants.help.Check
         == "check to perform on the writing or source code"
