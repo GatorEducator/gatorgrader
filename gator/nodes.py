@@ -25,7 +25,7 @@ def language_to_parse(lang):
             return Language(tsJavaScript.language())
 
 
-def _count_comment_nodes(
+def _count_comment_nodes(  # noqa: PLR0913
     node_to_count, language, types, node_list, comments, code
 ):
     """Count comments using the syntax and node types of the chosen language."""

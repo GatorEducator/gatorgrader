@@ -1,6 +1,6 @@
 """Invoke programs on the command-line."""
 
-from functools import partial
+from functools import partial, update_wrapper
 
 from gator import (
     comments,
@@ -225,7 +225,7 @@ def invoke_all_comment_checks(  # noqa: PLR0912, PLR0913, PLR0915
     return met_or_exceeded_count
 
 
-def invoke_all_node_checks(  # noqa: PLR0912, PLR0913, PLR0915
+def invoke_all_node_checks(  # noqa: PLR0912, PLR0913
     filecheck, directory, expected_count, language, node, exact=False
 ):
     """Perform the comment check and return the results."""
@@ -238,13 +238,21 @@ def invoke_all_node_checks(  # noqa: PLR0912, PLR0913, PLR0915
         constants.node_types.Comment_Single,
         constants.node_types.Comment_Multi,
     ):
-        func = partial(
+        # update_wrapper copies the __name__ of the counting function onto
+        # the partial, since entities.count_entities checks that name
+        func = update_wrapper(
+            partial(
+                nodes.count_comments,
+                language=language,
+                node_to_count=node,
+            ),
             nodes.count_comments,
-            language=language,
-            node_to_count=node,
         )
     elif node == constants.node_types.Func_Def:
-        func = partial(nodes.count_function_definitions, language=language)
+        func = update_wrapper(
+            partial(nodes.count_function_definitions, language=language),
+            nodes.count_function_definitions,
+        )
 
     if language in constants.languages and func is not None:
         (
