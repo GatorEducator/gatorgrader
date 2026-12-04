@@ -106,13 +106,56 @@ def perform_check(parsed_arguments, remaining_arguments):
     check_verified = False
     check = None
     if check_exists:
-        check = checkers.load_check(checker_source, check_file)
+        try:
+            check = checkers.load_check(checker_source, check_file)
+        except ImportError as error:
+            dependency = getattr(error, "name", None)
+            reason = (
+                f"Required checker dependency is unavailable: {dependency}"
+                if dependency
+                else f"Checker could not be loaded: {error}"
+            )
+            raise InvalidCheckError(
+                parsed_arguments, check_name, reason
+            ) from error
         check_verified = checkers.verify_check_functions(check)
     # Report if the check is not valid
     if not check_exists or not check_verified:
         raise InvalidCheckError(parsed_arguments, check_name)
-    # Perform the check
-    passed = check.act(parsed_arguments, remaining_arguments)
+    if parsed_arguments.validate_only:
+        try:
+            parsed_checker_arguments, validation_notes = checkers.validate(
+                check.get_parser, remaining_arguments
+            )
+        except ImportError as error:
+            dependency = getattr(error, "name", None)
+            reason = (
+                f"Required checker dependency is unavailable: {dependency}"
+                if dependency
+                else f"Checker parser could not be loaded: {error}"
+            )
+            raise InvalidCheckError(
+                parsed_arguments, check_name, reason
+            ) from error
+        except TypeError as error:
+            raise InvalidCheckError(
+                parsed_arguments, check_name, str(error)
+            ) from error
+        plan = f"{check_name} arguments are valid; would run {check_name}"
+        if parsed_checker_arguments:
+            plan += f" with {parsed_checker_arguments}"
+        if validation_notes:
+            plan += ". " + "; ".join(validation_notes)
+        plan += ". No checker action was run."
+        passed = True
+        report.set_result(
+            plan,
+            passed,
+            constants.markers.No_Diagnostic,
+        )
+    else:
+        # Perform the check
+        passed = check.act(parsed_arguments, remaining_arguments)
     # parse a list of the check's output to
     # Override the result's description if needed
     # TODO: this line uses pass-by-reference, and should be refactored at some point for clarity

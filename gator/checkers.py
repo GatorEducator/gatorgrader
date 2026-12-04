@@ -1,10 +1,14 @@
 """Load checkers using a plugin-based approach."""
 
+import argparse
 import importlib
 import io
 import os
 import pkgutil
+import re
 from contextlib import redirect_stdout
+from glob import glob
+from pathlib import Path
 
 from pluginbase import PluginBase
 
@@ -22,9 +26,12 @@ DEFAULT_FUNCTIONS = [
 
 def parse(get_parser, args):
     """Use the parser on the provided arguments."""
-    # this function is called by all checks in gator.checks
-    # get the provided parser
     parser = get_parser()
+    return parse_with_parser(parser, args)
+
+
+def parse_with_parser(parser, args):
+    """Parse checker arguments with an already-created parser."""
     # call provided parse_args function and return result
     # FIXME: this is a hacky way to redirect argparse's default printing behavior
     parser.print_usage = lambda _file: None
@@ -36,7 +43,82 @@ def parse(get_parser, args):
         )
 
     parser.exit = exit_raise
+
     return parser.parse_args(args)
+
+
+def validate(get_parser, args):
+    """Parse checker arguments and validate their values and target paths."""
+    parser = get_parser()
+    if not isinstance(parser, argparse.ArgumentParser):
+        raise TypeError("checker get_parser must return an ArgumentParser")
+
+    parsed_arguments = parse_with_parser(parser, args)
+    validation_notes = []
+    values = vars(parsed_arguments)
+
+    for action in parser._actions:
+        value = values.get(action.dest)
+        if value is None:
+            continue
+        if action.dest == "count" and (
+            isinstance(value, bool) or not isinstance(value, int) or value < 0
+        ):
+            raise InvalidCheckArgumentsError(
+                args,
+                parser.format_usage(),
+                f"{parser.prog}: count must be a non-negative integer",
+                parser.prog,
+            )
+        if action.dest == "regex":
+            try:
+                re.compile(value)
+            except (re.error, TypeError) as error:
+                raise InvalidCheckArgumentsError(
+                    args,
+                    parser.format_usage(),
+                    f"{parser.prog}: invalid regular expression: {error}",
+                    parser.prog,
+                ) from error
+
+    directory = values.get("directory")
+    file_name = values.get("file")
+    target_directory = Path(directory) if directory is not None else Path.cwd()
+    if directory is not None:
+        if not target_directory.is_dir():
+            raise InvalidCheckArgumentsError(
+                args,
+                parser.format_usage(),
+                f"{parser.prog}: directory does not exist: {directory}",
+                parser.prog,
+            )
+        validation_notes.append(f"directory exists: {directory}")
+
+    if file_name is not None:
+        file_path = Path(file_name)
+        if not file_path.is_absolute():
+            file_path = target_directory / file_path
+        matching_files = (
+            [file_path]
+            if file_path.is_file()
+            else [
+                Path(path)
+                for path in glob(os.fspath(file_path))
+                if Path(path).is_file()
+            ]
+        )
+        if not matching_files:
+            raise InvalidCheckArgumentsError(
+                args,
+                parser.format_usage(),
+                f"{parser.prog}: file target is missing (no matching file): {file_name}",
+                parser.prog,
+            )
+        validation_notes.append(
+            f"{len(matching_files)} file target(s) exist; matching entities were not evaluated"
+        )
+
+    return parsed_arguments, validation_notes
 
 
 def get_checker_dir(args):
@@ -100,7 +182,7 @@ def verify_check_existence(check, check_source):
 def verify_check_function(check, function):
     """Verify that the requested check has a function."""
     # the specified check, a module loaded by pluginbase, has the specified function
-    if hasattr(check, function):
+    if callable(getattr(check, function, None)):
         return True
     # the specified check does not have the function, so do not verify it
     return False
