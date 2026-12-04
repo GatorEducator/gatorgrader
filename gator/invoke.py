@@ -1,5 +1,7 @@
 """Invoke programs on the command-line."""
 
+from functools import partial
+
 from gator import (
     comments,
     constants,
@@ -231,44 +233,17 @@ def invoke_all_node_checks(  # noqa: PLR0912, PLR0913, PLR0915
     comment_count_details = {}
     func = None
 
-    # check single-line comments
-    if node == constants.node_types.Comment_Single:
-        match language:
-            case constants.languages.Java:
-                func = nodes.count_singleline_java_comment
-            case constants.languages.Python:
-                func = nodes.count_singleline_python_comment
-            case constants.languages.CPP:
-                func = nodes.count_singleline_cpp_comment
-            case constants.languages.C:
-                func = nodes.count_singleline_c_comment
-            case constants.languages.JavaScript:
-                func = nodes.count_singleline_javascript_comment
-    # check multiple-line comments
-    elif node == constants.node_types.Comment_Multi:
-        match language:
-            case constants.languages.Java:
-                func = nodes.count_multiline_java_comment
-            case constants.languages.Python:
-                func = nodes.count_multiline_python_comment
-            case constants.languages.CPP:
-                func = nodes.count_multiline_cpp_comment
-            case constants.languages.C:
-                func = nodes.count_multiline_c_comment
-            case constants.languages.JavaScript:
-                func = nodes.count_multiline_javascript_comment
+    if node in (
+        constants.node_types.Comment_Single,
+        constants.node_types.Comment_Multi,
+    ):
+        func = partial(
+            nodes.count_comments,
+            language=language,
+            node_to_count=node,
+        )
     elif node == constants.node_types.Func_Def:
-        match language:
-            case constants.languages.Java:
-                func = nodes.count_java_func_def
-            case constants.languages.Python:
-                func = nodes.count_python_func_def
-            case constants.languages.CPP:
-                func = nodes.count_cpp_func_def
-            case constants.languages.C:
-                func = nodes.count_c_func_def
-            case constants.languages.JavaScript:
-                func = nodes.count_javascript_func_def
+        func = partial(nodes.count_function_definitions, language=language)
 
     if language in constants.languages and func is not None:
         (
