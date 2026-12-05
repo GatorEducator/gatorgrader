@@ -64,6 +64,10 @@ def case_native_check_file_in_directory(*args, file, home):
 
 def case_sensitive_check_file_in_directory(*args, file, home):
     """Return True if the case-sensitive specified file is in the directory."""
+    relative_file = Path(file)
+    if relative_file.anchor or ".." in relative_file.parts:
+        return False
+
     # create the path so that it has this structure:
     # <home> + <any paths in *args, without their anchor> + <file>
     file_for_checking_path = create_path(*args, file=file, home=home)
@@ -82,7 +86,7 @@ def case_sensitive_check_file_in_directory(*args, file, home):
     file_found = False
     for current_file in file_parent_glob:
         # the case-sensitive file name has been found
-        if str(current_file.name) == file:
+        if current_file.name == relative_file.name:
             file_found = True
     return file_found
 

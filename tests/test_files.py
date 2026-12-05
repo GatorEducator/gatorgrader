@@ -222,6 +222,28 @@ def test_one_file_found_in_subdirectory(tmpdir):
     assert was_file_found is True
 
 
+def test_check_file_with_relative_subdirectory_path(tmp_path):
+    """Match the exact filename in the specified relative subdirectory."""
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "Example.py").write_text("content", encoding="utf-8")
+    (tmp_path / "root_only.py").write_text("content", encoding="utf-8")
+
+    assert files.check_file_in_directory(file="src/Example.py", home=tmp_path)
+    assert files.check_file_in_directory(
+        "src", file="Example.py", home=tmp_path
+    )
+    assert not files.check_file_in_directory(
+        file="src/example.py", home=tmp_path
+    )
+    assert not files.check_file_in_directory(
+        file="src/root_only.py", home=tmp_path
+    )
+    assert not files.check_file_in_directory(
+        file="missing/Example.py", home=tmp_path
+    )
+
+
 def test_one_file_found_in_subdirectory_case_sensitivity_ext_csfunction(
     tmpdir,
 ):
