@@ -1,5 +1,7 @@
 """Test cases for the fragments module."""
 
+import re
+
 import pytest
 
 from gator import fragments
@@ -883,6 +885,7 @@ def test_is_valid_regex(regex, expected_status):
             0,
         ),
         ("<footer>this nice foot</footer>", r"<footer>(.*?)<\/footer>", 1),
+        ("hello\nthere", r"hello.there", 1),
     ],
 )
 def test_chosen_regex_zero_or_one(
@@ -934,6 +937,13 @@ def test_chosen_regex_many(writing_string, chosen_regex, expected_count):
     )
 
 
+@pytest.mark.parametrize("regex", ["(", "*hello", r"\q"])
+def test_count_specified_regex_rejects_invalid_patterns(regex):
+    """Check that an invalid pattern raises a regex compilation error."""
+    with pytest.raises(re.error):
+        fragments.count_specified_regex("hello", regex)
+
+
 def test_count_regex_from_file(tmpdir):
     """Check that counting regex in a file works correctly."""
     hello_file = tmpdir.mkdir("subdirectory").join("Hello.java")
@@ -953,14 +963,6 @@ def test_count_regex_from_file(tmpdir):
         r"planet", fragments.count_specified_regex, hello_file, directory, ""
     )
     assert count == 0
-    count, _ = fragments.count_entities(
-        r"invalid[^]",
-        fragments.count_specified_regex,
-        hello_file,
-        directory,
-        "",
-    )
-    assert count == -1
 
 
 def test_count_regex_from_contents():
@@ -974,10 +976,6 @@ def test_count_regex_from_contents():
         r"planet", fragments.count_specified_regex, contents=value
     )
     assert count == 0
-    count, _ = fragments.count_entities(
-        r"invalid[^]", fragments.count_specified_regex, contents=value
-    )
-    assert count == -1
 
 
 def test_count_regex_from_file_with_threshold(tmpdir):
@@ -1010,18 +1008,6 @@ def test_count_regex_from_file_with_threshold(tmpdir):
     )
     assert actual_count == 1
     assert exceeds_threshold is True
-    exceeds_threshold, actual_count, _ = (
-        fragments.specified_entity_greater_than_count(
-            r"invalid[^]",
-            fragments.count_specified_regex,
-            0,
-            hello_file,
-            directory,
-        )
-    )
-
-    assert actual_count == -1
-    assert exceeds_threshold is False
 
 
 def test_count_regex_from_contents_with_threshold():
@@ -1047,10 +1033,3 @@ def test_count_regex_from_contents_with_threshold():
     )
     assert actual_count == 1
     assert exceeds_threshold is True
-    exceeds_threshold, actual_count, _ = (
-        fragments.specified_entity_greater_than_count(
-            r"invalid[^]", fragments.count_specified_regex, 0, contents=value
-        )
-    )
-    assert actual_count == -1
-    assert exceeds_threshold is False

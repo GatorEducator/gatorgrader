@@ -112,6 +112,26 @@ def test_required_commandline_arguments_can_parse(commandline_arguments, not_rai
 
 
 @pytest.mark.parametrize(
+    "regex, reason",
+    [("(", "unterminated subpattern"), ("*hello", "nothing to repeat"), (r"\q", "bad escape")],
+)
+def test_act_rejects_invalid_regex(regex, reason, monkeypatch):
+    """Reject malformed patterns before checking files."""
+    args = ["--file", "notes.md", "--directory", ".", "--regex", regex, "--count", "0"]
+    monkeypatch.setattr(
+        "gator.invoke.invoke_all_regex_checks",
+        lambda *args: pytest.fail("The file check ran with an invalid pattern"),
+    )
+    with pytest.raises(InvalidCheckArgumentsError) as excinfo:
+        check_MatchFileRegex.act(None, args)
+    error = excinfo.value.error
+    assert repr(regex) in error
+    assert "not a valid regular expression" in error
+    assert reason in error
+    assert "Found -1 match(es)" not in error
+
+
+@pytest.mark.parametrize(
     "commandline_arguments, chosen_file, containing_directory, provided_count, expected_result",
     [
         (

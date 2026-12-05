@@ -1,6 +1,7 @@
 """Retrieve and count the contents of a file."""
 
 import re
+from argparse import ArgumentTypeError
 
 import commonmark
 
@@ -151,14 +152,20 @@ def count_specified_fragment(contents, fragment):
     return fragment_count
 
 
+def validate_regex_argument(regex):
+    """Return the pattern or raise an argument error with the compiler's reason."""
+    try:
+        re.compile(regex, re.DOTALL)
+    except (re.error, OverflowError) as error:
+        raise ArgumentTypeError(
+            f"{regex!r} is not a valid regular expression: {error}"
+        ) from error
+    return regex
+
+
 def count_specified_regex(contents, regex):
-    """Count all the specified regex for a given file."""
-    # not a valid regular expression, so return an valid response
-    if not is_valid_regex(regex):
-        return constants.markers.Invalid
-    # the regular expression was valid, return the number of matches
-    matches = re.findall(regex, contents, re.DOTALL)
-    return len(matches)
+    """Count regex matches, propagating any pattern compilation error."""
+    return len(re.findall(regex, contents, re.DOTALL))
 
 
 def specified_entity_greater_than_count(  # noqa: PLR0913
