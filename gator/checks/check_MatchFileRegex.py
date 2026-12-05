@@ -2,7 +2,7 @@
 
 import argparse
 
-from gator import checkers, constants, invoke
+from gator import checkers, constants, fragments, invoke
 
 
 def get_parser():
@@ -39,7 +39,7 @@ def get_parser():
     # REQUIRED? Yes
     required_group.add_argument(
         "--regex",
-        type=str,
+        type=fragments.validate_regex_argument,
         help="regular expression that matches file contents",
         required=True,
     )
