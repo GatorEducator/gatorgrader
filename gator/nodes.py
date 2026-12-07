@@ -25,9 +25,7 @@ def language_to_parse(lang):
             return Language(tsJavaScript.language())
 
 
-def _count_comment_nodes(  # noqa: PLR0913
-    node_to_count, language, types, node_list, comments, code
-):
+def _count_comment_nodes(node_to_count, language, types, node_list):
     """Count comments using the syntax and node types of the chosen language."""
     if language == "Java":
         if node_to_count == "Comment_Multi":
@@ -38,20 +36,23 @@ def _count_comment_nodes(  # noqa: PLR0913
             return types.count("comment")
         return sum(
             node.type == "string"
-            and code[node.start_byte : node.end_byte].startswith('"""')
+            and node.parent.type == "expression_statement"
+            and (
+                node.text.decode("utf-8").startswith('"""')
+                or node.text.decode("utf-8").startswith("'''")
+            )
             for node in node_list
         )
-
-    comment_count = 0
     if node_to_count == "Comment_Multi":
-        for com in comments:
-            if com.startswith("/*"):
-                comment_count += 1
-    else:
-        for com in comments:
-            if com.startswith("//"):
-                comment_count += 1
-    return comment_count
+        return sum(
+            node.type == "comment"
+            and node.text.decode("utf-8").startswith("/*")
+            for node in node_list
+        )
+    return sum(
+        node.type == "comment" and node.text.decode("utf-8").startswith("//")
+        for node in node_list
+    )
 
 
 def count_by_node(node_to_count, lang, types):
@@ -78,14 +79,10 @@ def parse_tree_sitter(code, language, node_to_count="Comment_Single"):
     """Use chosen language to parse source code, counting comments by specification."""
 
     def get_node_types(node, node_types):
-        comments = []
         nodes.append(node)
         node_types.append(node.type)
-        if node.type == "comment":
-            comments.append(code[node.start_byte : node.end_byte])
         for child in node.children:
-            comments.extend(get_node_types(child, node_types))
-        return comments
+            get_node_types(child, node_types)
 
     PARSE_LANGUAGE = language_to_parse(language)
     parser = Parser(PARSE_LANGUAGE)
@@ -93,12 +90,10 @@ def parse_tree_sitter(code, language, node_to_count="Comment_Single"):
 
     nodes = []
     node_types = []
-    coms = get_node_types(tree.root_node, node_types)
+    get_node_types(tree.root_node, node_types)
 
     if node_to_count in ("Comment_Single", "Comment_Multi"):
-        return _count_comment_nodes(
-            node_to_count, language, node_types, nodes, coms, code
-        )
+        return _count_comment_nodes(node_to_count, language, node_types, nodes)
     else:
         return count_by_node(node_to_count, language, node_types)
 

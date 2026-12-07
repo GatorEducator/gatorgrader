@@ -127,15 +127,6 @@ EXPECTED_COUNTS = [
 # that uses those positions to slice a Python string reads the wrong text
 NON_ASCII_TEXT = "caf\u00e9 \u2713"
 
-# mark the tests that fail because of a known bug in nodes.py: it slices the
-# source code with tree-sitter byte offsets instead of using node.text
-KNOWN_BUG_BYTE_OFFSETS = pytest.mark.xfail(
-    reason="known bug: nodes.py slices text with byte offsets; "
-    "use node.text.decode('utf-8') instead",
-    raises=AssertionError,
-    strict=False,
-)
-
 
 def count_nodes(code, language, node):
     """Count the nodes of one type in source code written in a language."""
@@ -205,7 +196,6 @@ def test_comment_markers_inside_strings_are_not_counted(language, code, node):
             '    """Greet."""\n    # comment\n    return name\n',
             "Comment_Multi",
             1,
-            marks=KNOWN_BUG_BYTE_OFFSETS,
             id="Python-Comment_Multi",
         ),
         pytest.param(
@@ -246,7 +236,6 @@ def test_comment_markers_inside_strings_are_not_counted(language, code, node):
             "// line\n/* block */\nint f(void) { return 0; }\n",
             "Comment_Single",
             1,
-            marks=KNOWN_BUG_BYTE_OFFSETS,
             id="C-Comment_Single",
         ),
         pytest.param(
@@ -255,7 +244,6 @@ def test_comment_markers_inside_strings_are_not_counted(language, code, node):
             "// line\n/* block */\nint f(void) { return 0; }\n",
             "Comment_Multi",
             1,
-            marks=KNOWN_BUG_BYTE_OFFSETS,
             id="C-Comment_Multi",
         ),
         pytest.param(
@@ -272,7 +260,6 @@ def test_comment_markers_inside_strings_are_not_counted(language, code, node):
             "// line\n/* block */\nint f() { return 0; }\n",
             "Comment_Single",
             1,
-            marks=KNOWN_BUG_BYTE_OFFSETS,
             id="CPP-Comment_Single",
         ),
         pytest.param(
@@ -281,7 +268,6 @@ def test_comment_markers_inside_strings_are_not_counted(language, code, node):
             "// line\n/* block */\nint f() { return 0; }\n",
             "Comment_Multi",
             1,
-            marks=KNOWN_BUG_BYTE_OFFSETS,
             id="CPP-Comment_Multi",
         ),
         pytest.param(
@@ -298,7 +284,6 @@ def test_comment_markers_inside_strings_are_not_counted(language, code, node):
             "// line\n/* block */\nfunction f() {}\n",
             "Comment_Single",
             1,
-            marks=KNOWN_BUG_BYTE_OFFSETS,
             id="JavaScript-Comment_Single",
         ),
         pytest.param(
@@ -307,7 +292,6 @@ def test_comment_markers_inside_strings_are_not_counted(language, code, node):
             "// line\n/* block */\nfunction f() {}\n",
             "Comment_Multi",
             1,
-            marks=KNOWN_BUG_BYTE_OFFSETS,
             id="JavaScript-Comment_Multi",
         ),
         pytest.param(
@@ -327,12 +311,6 @@ def test_count_nodes_after_non_ascii_text(
     assert count_nodes(code, language, node) == expected_count
 
 
-@pytest.mark.xfail(
-    reason="known bug: ''' docstrings are fixed on the add-test-cases "
-    "branch (commit 518ce04) but that fix is not on this branch yet",
-    raises=AssertionError,
-    strict=False,
-)
 def test_python_single_quote_docstrings_are_multiline_comments():
     """Check that docstrings with single quotes count as multiline comments."""
     code = "def greet():\n    '''Greet the user.'''\n    return 1\n"
