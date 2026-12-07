@@ -1,12 +1,14 @@
 """Invoke programs on the command-line."""
 
+from functools import partial, update_wrapper
+
 from gator import (
-    comments,
     constants,
     entities,
     files,
     fragments,
     markdown,
+    nodes,
     report,
     repository,
     run,
@@ -91,69 +93,47 @@ def invoke_file_in_directory_check(filecheck, directory):
     return was_file_found
 
 
-def invoke_all_comment_checks(  # noqa: PLR0912, PLR0913
-    filecheck, directory, expected_count, comment_type, language, exact=False
+def invoke_all_node_checks(  # noqa: PLR0912, PLR0913
+    filecheck, directory, expected_count, language, node, exact=False
 ):
     """Perform the comment check and return the results."""
     met_or_exceeded_count = 0
     actual_count = 0
     comment_count_details = {}
-    # check single-line comments
-    if comment_type == constants.comments.Single_Line:
-        # check comments in Java
-        if language == constants.languages.Java:
-            (
-                met_or_exceeded_count,
-                actual_count,
-                comment_count_details,
-            ) = entities.entity_greater_than_count(
-                filecheck,
-                directory,
-                expected_count,
-                comments.count_singleline_java_comment,
-                exact,
-            )
-        # check comments in Python
-        if language == constants.languages.Python:
-            (
-                met_or_exceeded_count,
-                actual_count,
-                comment_count_details,
-            ) = entities.entity_greater_than_count(
-                filecheck,
-                directory,
-                expected_count,
-                comments.count_singleline_python_comment,
-                exact,
-            )
-    # check multiple-line comments
-    elif comment_type == constants.comments.Multiple_Line:
-        # check comments in Java
-        if language == constants.languages.Java:
-            (
-                met_or_exceeded_count,
-                actual_count,
-                comment_count_details,
-            ) = entities.entity_greater_than_count(
-                filecheck,
-                directory,
-                expected_count,
-                comments.count_multiline_java_comment,
-                exact,
-            )
-        # check comments in Python
-        if language == constants.languages.Python:
-            (
-                met_or_exceeded_count,
-                actual_count,
-                comment_count_details,
-            ) = entities.entity_greater_than_count(
-                filecheck,
-                directory,
-                expected_count,
-                comments.count_multiline_python_comment,
-                exact,
-            )
+    func = None
+
+    if node in (
+        constants.node_types.Comment_Single,
+        constants.node_types.Comment_Multi,
+    ):
+        # update_wrapper copies the __name__ of the counting function onto
+        # the partial, since entities.count_entities checks that name
+        func = update_wrapper(
+            partial(
+                nodes.count_comments,
+                language=language,
+                node_to_count=node,
+            ),
+            nodes.count_comments,
+        )
+    elif node == constants.node_types.Func_Def:
+        func = update_wrapper(
+            partial(nodes.count_function_definitions, language=language),
+            nodes.count_function_definitions,
+        )
+
+    if language in constants.languages and func is not None:
+        (
+            met_or_exceeded_count,
+            actual_count,
+            comment_count_details,
+        ) = entities.entity_greater_than_count(
+            filecheck,
+            directory,
+            expected_count,
+            func,
+            exact,
+        )
     # check comments in a not-supported language
     # currently the only valid options are:
     # --> single-line
@@ -173,10 +153,10 @@ def invoke_all_comment_checks(  # noqa: PLR0912, PLR0913
             + " has at least "
             + str(expected_count)
             + constants.markers.Space
-            + comment_type
+            + node
             + constants.markers.Space
             + language
-            + " comment(s)"
+            + " node(s)"
         )
     else:
         # create an "exact" message, which is an opt-in
@@ -188,10 +168,10 @@ def invoke_all_comment_checks(  # noqa: PLR0912, PLR0913
             + " has exactly "
             + str(expected_count)
             + constants.markers.Space
-            + comment_type
+            + node
             + constants.markers.Space
             + language
-            + " comment(s)"
+            + " node(s)"
         )
     # --> exactness is not required, so find the first minimum value
     if not exact:

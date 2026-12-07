@@ -1,4 +1,4 @@
-"""Check that a file in a directory contains a specified number of multiple-line comments."""
+"""Check that a file in a directory contains a specified number of a given node type."""
 
 import argparse
 
@@ -10,8 +10,8 @@ def get_parser():
     # create the parser with the default help formatter
     # use a new description since this is a stand-alone check
     parser = argparse.ArgumentParser(
-        prog="CountMultipleLineComments",
-        description="Check Provided by GatorGrader: CountMultipleLineComments",
+        prog="CountNodes",
+        description="Check Provided by GatorGrader: CountNodes",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
 
@@ -35,22 +35,42 @@ def get_parser():
         required=True,
     )
 
-    # COUNT: the number of multiple-line comments
+    # COUNT: the number of nodes by type
     # REQUIRED? Yes
     required_group.add_argument(
         "--count",
         type=int,
-        help="how many multiple-line comments should exist",
+        help="how many of a given node type should exist",
         required=True,
     )
 
-    # LANGUAGE: whether the check is for multiple-line comments in Java or Python
+    # LANGUAGE: what language the check is in
     # REQUIRED? Yes
     required_group.add_argument(
         "--language",
         type=str,
         metavar="LANG",
-        choices=[constants.languages.Java, constants.languages.Python],
+        choices=[
+            constants.languages.Java,
+            constants.languages.Python,
+            constants.languages.CPP,
+            constants.languages.C,
+            constants.languages.JavaScript,
+        ],
+        help="language for the multiple-line comments",
+    )
+
+    # NODE: what node type the check is for
+    # REQUIRED? Yes
+    required_group.add_argument(
+        "--node",
+        type=str,
+        metavar="NODE",
+        choices=[
+            constants.node_types.Comment_Single,
+            constants.node_types.Comment_Multi,
+            constants.node_types.Func_Def,
+        ],
         help="language for the multiple-line comments",
     )
 
@@ -95,12 +115,13 @@ def act(main_parsed_arguments, check_remaining_arguments):
     file = check_parsed_arguments.file
     directory = check_parsed_arguments.directory
     language = check_parsed_arguments.language
+    node = check_parsed_arguments.node
     exact = check_parsed_arguments.exact
-    return invoke.invoke_all_comment_checks(
+    return invoke.invoke_all_node_checks(
         file,
         directory,
         count,
-        constants.comments.Multiple_Line,
         language,
+        node,
         exact,
     )
