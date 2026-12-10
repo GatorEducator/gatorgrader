@@ -1,8 +1,32 @@
 """Test cases for the orchestrate module."""
 
+import json
+
 import pytest
 
 from gator import orchestrate
+
+
+def test_cli_output_format_is_selected_per_invocation(capsys):
+    """A JSON request does not change the next invocation's default format."""
+    args = ["--nowelcome", "CountCommits", "--count", "0"]
+
+    assert orchestrate.main_cli(["--json", *args]) == 0
+    assert (
+        "The repository has at least 0 commit(s)"
+        in json.loads(capsys.readouterr().out).values()
+    )
+
+    assert orchestrate.main_cli(args) == 0
+    text_output = capsys.readouterr().out
+    assert "The repository has at least 0 commit(s)" in text_output
+    with pytest.raises(json.JSONDecodeError):
+        json.loads(text_output)
+    assert orchestrate.main_cli(["--json", *args]) == 0
+    assert (
+        "The repository has at least 0 commit(s)"
+        in json.loads(capsys.readouterr().out).values()
+    )
 
 
 @pytest.mark.parametrize(

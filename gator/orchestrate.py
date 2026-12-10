@@ -1,6 +1,5 @@
 """Orchestrate the preliminary actions and checks performed on writing and source code."""
 
-import sys
 from typing import List
 
 from gator import (
@@ -19,24 +18,19 @@ from gator.exceptions import (
     InvalidSystemArgumentsError,
 )
 
-# define the name of this module
-ORCHESTRATE = sys.modules[__name__]
-
-# define the modules that contain invokable functions
-REPORT = sys.modules[constants.modules.Report]
-
-# define the format for the output of the checks
-OUTPUT_TYPE = getattr(REPORT, constants.outputs.Text)
-
 
 def main_cli(system_arguments: List[str]) -> int:
     """Orchestrate a full execution of the specified check, printing diagnostic information and output to the terminal."""
     passed = False
     try:
         # Execute the pipeline
-        passed = perform_check(*perform_system_configuration(system_arguments))
+        parsed_arguments, remaining_arguments = perform_system_configuration(
+            system_arguments
+        )
+        passed = perform_check(parsed_arguments, remaining_arguments)
         # Produce the output
-        produced_output = report.output(report.get_result(), OUTPUT_TYPE)
+        output_type = report.JSON if parsed_arguments.json else report.TEXT
+        produced_output = report.output(report.get_result(), output_type)
         # Display the output
         display.message(produced_output)
     except InvalidSystemArgumentsError as error:
@@ -81,11 +75,6 @@ def perform_system_configuration(system_arguments):
     if arguments.verify(parsed_arguments) is False:
         raise InvalidSystemArgumentsError(parsed_arguments)
 
-    # Configure the output type to be JSON if the user specified the --json flag
-    if parsed_arguments.json is True:
-        # pylint: disable=global-statement
-        global OUTPUT_TYPE  # noqa: PLW0603
-        OUTPUT_TYPE = getattr(REPORT, constants.outputs.Json)
     return parsed_arguments, remaining_arguments
 
 
