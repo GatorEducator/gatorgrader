@@ -34,7 +34,7 @@ def specified_tag_greater_than_count(  # noqa: PLR0913
     # Create a Path object to the chosen file in the containing directory, accounting
     # for the fact that a wildcard like "*.md" will create multiple paths. Note that
     # the create_paths function can only return valid paths, regardless of input.
-    for file_for_checking in files.create_paths(
+    for file_for_checking in files.create_file_paths(
         file=given_file, home=containing_directory
     ):
         file_tag_count = 0

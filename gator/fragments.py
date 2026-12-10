@@ -216,7 +216,7 @@ def count_entities(
         # run the checking_function to look for fragments in the contents
         file_contents_count = checking_function(contents, chosen_fragment)
         return file_contents_count, file_contents_count_dictionary
-    for file_for_checking in files.create_paths(
+    for file_for_checking in files.create_file_paths(
         file=given_file, home=containing_directory
     ):
         # an actual file is available and command contents are not provided the
@@ -291,7 +291,7 @@ def count_lines(
         # Create a Path object to the chosen file in the containing directory, accounting
         # for the fact that a wildcard like "*.md" will create multiple paths. Note that
         # the create_paths function can only return valid paths, regardless of input.
-        for file_for_checking in files.create_paths(
+        for file_for_checking in files.create_file_paths(
             file=given_file, home=containing_directory
         ):
             file_contents_count = 0

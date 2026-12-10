@@ -6,6 +6,57 @@ from gator import orchestrate
 
 
 @pytest.mark.parametrize(
+    ("check", "options"),
+    [
+        ("CountFileLines", []),
+        ("CountFileParagraphs", []),
+        ("CountFileWords", []),
+        ("CountParagraphWords", []),
+        ("CountSingleLineComments", ["--language", "Python"]),
+        ("CountMultipleLineComments", ["--language", "Python"]),
+        ("CountMarkdownTags", ["--tag", "heading"]),
+        ("MatchFileFragment", ["--fragment", "TODO"]),
+        ("MatchFileRegex", ["--regex", "TODO"]),
+    ],
+)
+@pytest.mark.parametrize(
+    "target",
+    [
+        pytest.param(("missing.md", ".", False), id="missing-file"),
+        pytest.param(("empty.md", "missing", False), id="missing-directory"),
+        pytest.param(("*.txt", ".", False), id="unmatched-glob"),
+        pytest.param(("subfolder", ".", False), id="directory-entry"),
+        pytest.param(("empty.md", ".", True), id="empty-file"),
+    ],
+)
+def test_file_count_requires_matching_file(check, options, target, tmp_path):
+    """Distinguish missing inputs from existing files with zero matches."""
+    file_pattern, directory_name, expected = target
+    (tmp_path / "empty.md").touch()
+    (tmp_path / "subfolder").mkdir()
+    directory = str(tmp_path / directory_name)
+    _, passed, diagnostic = orchestrate.main_api(
+        [
+            check,
+            "--file",
+            file_pattern,
+            "--directory",
+            directory,
+            "--count",
+            "0",
+            "--exact",
+            *options,
+        ]
+    )
+    assert passed is expected
+    if not expected:
+        assert (
+            diagnostic
+            == f"Did not find {file_pattern} in the {directory} directory"
+        )
+
+
+@pytest.mark.parametrize(
     "commandline_arguments",
     [
         (
