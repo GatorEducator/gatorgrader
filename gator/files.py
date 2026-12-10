@@ -34,6 +34,15 @@ def create_paths(*args, file="", home):
     return home_directory_globbed
 
 
+def create_file_paths(*args, file="", home):
+    """Return matching paths that can be read as files."""
+    return [
+        path
+        for path in create_paths(*args, file=file, home=home)
+        if path.is_file()
+    ]
+
+
 def create_path(*args, file="", home):
     """Create a Path object for a file with varying sub-path count."""
     # create the Path for the home

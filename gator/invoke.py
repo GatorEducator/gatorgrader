@@ -24,6 +24,17 @@ def report_result(status, message, diagnostic):
         report.set_result(message, status, diagnostic)
 
 
+def _report_count_result(  # noqa: PLR0913
+    status, message, diagnostic, count_details, filecheck, directory
+):
+    """Report a count, treating a file pattern with no matches as a failure."""
+    if filecheck and directory and count_details == {}:
+        status = False
+        diagnostic = f"Did not find {filecheck} in the {directory} directory"
+    report_result(status, message, diagnostic)
+    return status
+
+
 def invoke_commits_check(student_repository, expected_count, exact=False):
     """Check to see if the repository has more than specified commits."""
     # inspect the Git repository internals for the commits
@@ -233,8 +244,14 @@ def invoke_all_comment_checks(  # noqa: PLR0912, PLR0913
         + constants.markers.Space
         + "or the output"
     )
-    report_result(met_or_exceeded_count, message, diagnostic)
-    return met_or_exceeded_count
+    return _report_count_result(
+        met_or_exceeded_count,
+        message,
+        diagnostic,
+        comment_count_details,
+        filecheck,
+        directory,
+    )
 
 
 def invoke_all_paragraph_checks(
@@ -292,8 +309,14 @@ def invoke_all_paragraph_checks(
         + constants.markers.File
     )
     # create the diagnostic and then report the result
-    report_result(met_or_exceeded_count, message, diagnostic)
-    return met_or_exceeded_count
+    return _report_count_result(
+        met_or_exceeded_count,
+        message,
+        diagnostic,
+        actual_count_dictionary,
+        filecheck,
+        directory,
+    )
 
 
 def invoke_all_minimum_word_count_checks(  # noqa: PLR0913
@@ -383,8 +406,14 @@ def invoke_all_minimum_word_count_checks(  # noqa: PLR0913
         + constants.markers.Space
         + filename_diagnostic
     )
-    report_result(met_or_exceeded_count, message, diagnostic)
-    return met_or_exceeded_count
+    return _report_count_result(
+        met_or_exceeded_count,
+        message,
+        diagnostic,
+        actual_count_dictionary,
+        filecheck,
+        directory,
+    )
 
 
 def invoke_all_total_word_count_checks(  # noqa: PLR0913
@@ -471,8 +500,14 @@ def invoke_all_total_word_count_checks(  # noqa: PLR0913
             + constants.markers.Space
             + constants.markers.File
         )
-    report_result(met_or_exceeded_count, message, diagnostic)
-    return met_or_exceeded_count
+    return _report_count_result(
+        met_or_exceeded_count,
+        message,
+        diagnostic,
+        actual_count_dictionary,
+        filecheck,
+        directory,
+    )
 
 
 def invoke_all_fragment_checks(  # noqa: PLR0913
@@ -571,8 +606,14 @@ def invoke_all_fragment_checks(  # noqa: PLR0913
         + ("exactly " if exact else "at least ")
         + str(expected_count)
     )
-    report_result(met_or_exceeded_count, message, diagnostic)
-    return met_or_exceeded_count
+    return _report_count_result(
+        met_or_exceeded_count,
+        message,
+        diagnostic,
+        actual_count_dictionary,
+        filecheck,
+        directory,
+    )
 
 
 def invoke_all_regex_checks(  # noqa: PLR0913
@@ -674,8 +715,14 @@ def invoke_all_regex_checks(  # noqa: PLR0913
         + constants.markers.Space
         + conclusion
     )
-    report_result(met_or_exceeded_count, message, diagnostic)
-    return met_or_exceeded_count
+    return _report_count_result(
+        met_or_exceeded_count,
+        message,
+        diagnostic,
+        actual_count_dictionary,
+        filecheck,
+        directory,
+    )
 
 
 def invoke_all_command_fragment_checks(
@@ -812,8 +859,14 @@ def invoke_all_markdown_checks(
         + constants.markers.File
     )
     # create the diagnostic and report the result
-    report_result(met_or_exceeded_count, message, diagnostic)
-    return met_or_exceeded_count
+    return _report_count_result(
+        met_or_exceeded_count,
+        message,
+        diagnostic,
+        count_dictionary,
+        filecheck,
+        directory,
+    )
 
 
 def invoke_all_count_checks(
@@ -896,8 +949,16 @@ def invoke_all_count_checks(
     # extract the result as to whether or not the check passed
     extracted_result = met_or_exceeded_count[0]
     # use the created diagnostic to report the result
-    report_result(extracted_result, message, diagnostic)
-    return extracted_result
+    return _report_count_result(
+        extracted_result,
+        message,
+        diagnostic,
+        actual_count_dictionary
+        if contents is constants.markers.Nothing
+        else None,
+        filecheck,
+        directory,
+    )
 
 
 def invoke_all_command_count_checks(command, expected_count, exact=False):

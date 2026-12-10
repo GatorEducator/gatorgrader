@@ -50,7 +50,7 @@ def count_entities(given_file, containing_directory, checking_function):
     # create a path for the given file and its containing directory
     # note that this call does not specify any *args and thus there
     # are no directories between the home directory and the file
-    for file_for_checking in files.create_paths(
+    for file_for_checking in files.create_file_paths(
         file=given_file, home=containing_directory
     ):
         # start the count of the number of entities at zero, assuming none found yet
