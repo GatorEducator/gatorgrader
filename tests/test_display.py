@@ -1,6 +1,8 @@
 """Tests for the display module.."""
 
-from gator import display
+import json
+
+from gator import display, orchestrate
 from gator.exceptions import InvalidCheckArgumentsError, InvalidCheckError
 
 
@@ -92,3 +94,42 @@ def test_display_message_with_additional_newline(capsys):
     assert "Example message" in captured.out
     assert counted_newlines == 3
     assert captured.err == ""
+
+
+def test_display_message_does_not_wrap_long_line(capsys):
+    """Check that a long message is not broken apart by wrapping."""
+    long_message = "x" * 250
+    display.message(long_message)
+    captured = capsys.readouterr()
+    assert long_message in captured.out
+    assert captured.out.count("\n") == 2
+    assert captured.err == ""
+
+
+def test_display_long_json_output_is_parseable(capsys, tmp_path):
+    """Check that long JSON output from the command-line survives display."""
+    long_directory = "d" * 50
+    long_file = "f" * 50 + ".txt"
+    directory = tmp_path / long_directory
+    directory.mkdir()
+    (directory / long_file).write_text("one\ntwo\nthree\nfour\nfive\n")
+    original_output_type = orchestrate.OUTPUT_TYPE
+    try:
+        orchestrate.main_cli(
+            [
+                "--nowelcome",
+                "--json",
+                "CountFileLines",
+                "--file",
+                long_file,
+                "--directory",
+                str(directory),
+                "--count",
+                "5",
+            ]
+        )
+    finally:
+        orchestrate.OUTPUT_TYPE = original_output_type
+    captured = capsys.readouterr()
+    parsed = json.loads(captured.out)
+    assert parsed["outcome"] is True

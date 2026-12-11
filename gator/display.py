@@ -53,7 +53,7 @@ def help_reminder():
 
 def message(requested_message):
     """Display any requested message and then a newline."""
-    console.print(requested_message)
+    console.print(requested_message, soft_wrap=True)
     console.print()
 
 
