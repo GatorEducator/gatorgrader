@@ -62,6 +62,13 @@ It can:
 
   - Does technical writing contain the desired number of words and paragraphs?
 
+    Markdown checks count CommonMark paragraphs in document order, including
+    those in block quotes and list items at any nesting depth. Headings and
+    code blocks are excluded. Inline formatting contributes its visible text.
+    CommonMark has no table extension here, so table-like lines follow the
+    ordinary paragraph rules. A word-count diagnostic uses the same paragraph
+    numbers.
+
   - Does source code contain the designated number of language-specific comments?
 
   - Does source code or technical writing contain a required fragment or match

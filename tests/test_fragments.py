@@ -23,9 +23,6 @@ from gator import fragments
         ("# Section Header", 0),
         ("# Section Header\n\nNot Section Header", 1),
         ("Paragraph\n\n\n# Section Header", 1),
-        # lists
-        ("Paragraph1\n - first item\n - second item", 1),
-        (" - first item\n - second item\n", 0),
         # code blocks
         ("Paragraph\n\n```\nShould not be a paragraph\n```", 1),
         ("```\nShould not be\na paragraph\n```", 0),
@@ -50,7 +47,9 @@ def test_paragraphs_zero_or_one(writing_string, expected_count):
         # headers
         ("# Section Header\n\nhello world 44\n\nhi\n\nff!$@name\n\n^^44", 4),
         # lists
-        ("Paragraph1\n 1. item one\n 2. item two\n\nParagraph2", 2),
+        ("Paragraph1\n - first item\n - second item", 3),
+        (" - first item\n - second item\n", 2),
+        ("Paragraph1\n 1. item one\n 2. item two\n\nParagraph2", 4),
         # Thematic, line and soft breaks
         ("** ***", 0),
         ("This is one paragraph.\n___\nThis is another paragraph.", 2),
@@ -63,6 +62,37 @@ def test_paragraphs_many(writing_string, expected_count):
     actual_paragraph_count, _ = fragments.count_paragraphs(writing_string)
     assert actual_paragraph_count == expected_count
     # assert fragments.count_paragraphs(writing_string) == expected_count
+
+
+@pytest.mark.parametrize(
+    "writing,paragraphs,word_counts",
+    [
+        ("> **Quoted** text\n> continues", ["Quoted text\ncontinues"], [3]),
+        ("- first item\n- second", ["first item", "second"], [2, 1]),
+        (
+            "1. first\n2. next item\n\nAfter.",
+            ["first", "next item", "After."],
+            [1, 2, 1],
+        ),
+        (
+            "- Parent\n  - [Child](url) text\n\n    Another paragraph.",
+            ["Parent", "Child text", "Another paragraph."],
+            [1, 2, 2],
+        ),
+        (
+            "# Title\n\n> - nested `code`\n>\n> ```\n> skip this\n> ```\n\nOutside.",
+            ["nested code", "Outside."],
+            [2, 1],
+        ),
+    ],
+)
+def test_nested_paragraphs_and_word_counts(writing, paragraphs, word_counts):
+    """Count each CommonMark paragraph once, in document order."""
+    counts = dict(enumerate(word_counts, start=1))
+    assert fragments.get_paragraphs(writing) == paragraphs
+    assert fragments.count_paragraphs(writing) == (len(paragraphs), {})
+    assert fragments.count_minimum_words(writing) == (min(word_counts), counts)
+    assert fragments.count_total_words(writing) == (sum(word_counts), counts)
 
 
 @pytest.mark.parametrize(

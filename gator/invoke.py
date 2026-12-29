@@ -345,7 +345,8 @@ def invoke_all_minimum_word_count_checks(  # noqa: PLR0913
     # set for all of the paragraphs in the technical writing
     # across all of the files specified (i.e., those matched by wildcards)
     word_diagnostic, filename = util.get_word_diagnostic(
-        actual_count_dictionary, expected_count
+        actual_count_dictionary,
+        expected_count if exact else constants.markers.Invalid,
     )
     # there is no need for a filename diagnostic unless there are multiple results
     filename_diagnostic = constants.markers.Nothing
