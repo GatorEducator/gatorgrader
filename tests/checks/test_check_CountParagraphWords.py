@@ -169,3 +169,31 @@ def test_act_produces_output(
             assert report.get_result()["diagnostic"] == ""
         else:
             assert report.get_result()["diagnostic"] != ""
+
+
+@pytest.mark.parametrize(
+    "flags,location",
+    [([], "second paragraph"), (["--exact"], "first paragraph")],
+)
+def test_diagnostic_names_the_failing_paragraph(
+    tmp_path, load_check, flags, location
+):
+    """A short nested item fails the minimum but the first paragraph fails exactness."""
+    note = tmp_path / "note.md"
+    note.write_text(
+        "First paragraph here.\n\n> - Short.\n\nLast paragraph here."
+    )
+    parsed, remaining = arguments.parse(
+        [
+            "CountParagraphWords",
+            "--file",
+            note.name,
+            "--directory",
+            str(tmp_path),
+            "--count",
+            "2",
+            *flags,
+        ]
+    )
+    assert load_check(parsed).act(parsed, remaining) is False
+    assert location in report.get_result()["diagnostic"]

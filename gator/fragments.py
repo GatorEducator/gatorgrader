@@ -9,57 +9,25 @@ from gator import constants, files, util
 # define regular expression for blank space matching
 WHITESPACE_RE = r"[!\"#$%&()*+,\./:;\<=\>\?\@\[\]\^`\{\|\}]"
 
-# define a constant for markdown parsing
-CLOSING_PARAGRAPH_INDICATOR = 2
-
 
 def get_paragraphs(contents):
-    """Retrieve the paragraphs in the writing in the contents parameter."""
+    """Collect CommonMark paragraphs at any depth in document order."""
     ast = commonmark.Parser().parse(contents)
-    paragraph_content = constants.markers.Nothing
-    mode_looking = True
-    paragraph_list = []
-    counter = 0
-    # iterate through the markdown to find paragraphs and add their contents to paragraph_list
-    for subnode, enter in ast.walker():
-        if mode_looking:
-            # check to see if the current subnode is an open paragraph node
-            if (
-                counter == 1
-                and subnode.t == constants.markdown.Paragraph
-                and enter
-            ):
-                # initialize paragraph_content
-                paragraph_content = constants.markers.Nothing
-                # stop search for paragraph nodes, as one has been found
-                # instead, start adding content to paragraph_content
-                mode_looking = False
-        else:
-            # check to see if the current subnode is a closing paragraph node
-            if (
-                counter == CLOSING_PARAGRAPH_INDICATOR
-                and subnode.t == constants.markdown.Paragraph
-                and not enter
-            ):
-                # add the content of the paragraph to paragraph_list
-                paragraph_list.append(paragraph_content.strip())
-                # stop saving paragraph contents, as the paragraph had ended
-                # start a search for a new paragraph
-                mode_looking = True
-            # if the subnode literal has contents,
-            # or it is a softbreak, add them to paragraph_content
-            if subnode.t == constants.markdown.Softbreak:
-                paragraph_content += constants.markers.Newline
-            elif subnode.literal is not None:
-                paragraph_content += subnode.literal
-        # track the how deep into the tree the search currently is
-        if subnode.is_container():
+    paragraphs = []
+    parts = None
+    for node, enter in ast.walker():
+        if node.t == constants.markdown.Paragraph:
             if enter:
-                counter += 1
+                parts = []
             else:
-                counter -= 1
-    # return the list of the collected paragraphs
-    return paragraph_list
+                paragraphs.append("".join(parts).strip())
+                parts = None
+        elif parts is not None:
+            if node.t == constants.markdown.Softbreak:
+                parts.append(constants.markers.Newline)
+            elif node.literal is not None:
+                parts.append(node.literal)
+    return paragraphs
 
 
 def get_line_list(content):
