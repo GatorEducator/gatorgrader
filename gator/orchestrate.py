@@ -112,11 +112,42 @@ def perform_check(parsed_arguments, remaining_arguments):
     if not check_exists or not check_verified:
         raise InvalidCheckError(parsed_arguments, check_name)
     # Perform the check
-    passed = check.act(parsed_arguments, remaining_arguments)
+    if checkers.is_internal_check(check_file):
+        passed = check.act(parsed_arguments, remaining_arguments)
+    else:
+        passed = perform_external_check(
+            check, check_name, parsed_arguments, remaining_arguments
+        )
     # parse a list of the check's output to
     # Override the result's description if needed
     # TODO: this line uses pass-by-reference, and should be refactored at some point for clarity
     description.transform_result_dictionary(
         parsed_arguments, report.get_result()
     )
+    return passed
+
+
+def perform_external_check(
+    check, check_name, parsed_arguments, remaining_arguments
+):
+    """Turn ordinary external checker failures into a failed check result."""
+    report.reset()
+    try:
+        passed = check.act(parsed_arguments, remaining_arguments)
+    except (InvalidCheckArgumentsError, InvalidSystemArgumentsError):
+        raise
+    except Exception as error:
+        report.set_result(
+            f"The external check '{check_name}' failed",
+            False,
+            f"{type(error).__name__}: {error}",
+        )
+        return False
+    if report.get_result() is None:
+        report.set_result(
+            f"The external check '{check_name}' did not report a result",
+            False,
+            "External checks must call gator.invoke.report_result().",
+        )
+        return False
     return passed
