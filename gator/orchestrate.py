@@ -34,9 +34,17 @@ def main_cli(system_arguments: List[str]) -> int:
     passed = False
     try:
         # Execute the pipeline
-        passed = perform_check(*perform_system_configuration(system_arguments))
-        # Produce the output
-        produced_output = report.output(report.get_result(), OUTPUT_TYPE)
+        parsed_arguments, remaining_arguments = perform_system_configuration(
+            system_arguments
+        )
+        passed = perform_check(parsed_arguments, remaining_arguments)
+        # Produce the output using the format requested for this invocation
+        output_type = (
+            getattr(REPORT, constants.outputs.Json)
+            if parsed_arguments.json is True
+            else OUTPUT_TYPE
+        )
+        produced_output = report.output(report.get_result(), output_type)
         # Display the output
         display.message(produced_output)
     except InvalidSystemArgumentsError as error:
@@ -81,11 +89,6 @@ def perform_system_configuration(system_arguments):
     if arguments.verify(parsed_arguments) is False:
         raise InvalidSystemArgumentsError(parsed_arguments)
 
-    # Configure the output type to be JSON if the user specified the --json flag
-    if parsed_arguments.json is True:
-        # pylint: disable=global-statement
-        global OUTPUT_TYPE  # noqa: PLW0603
-        OUTPUT_TYPE = getattr(REPORT, constants.outputs.Json)
     return parsed_arguments, remaining_arguments
 
 
