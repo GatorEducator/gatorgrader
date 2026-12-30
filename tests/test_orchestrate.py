@@ -1,5 +1,7 @@
 """Test cases for the orchestrate module."""
 
+import json
+
 import pytest
 
 from gator import orchestrate
@@ -281,3 +283,49 @@ def test_main_cli_produces_no_welcome_message(capsys):
     assert counted_newlines in (2, 3)
     assert "GatorGrader" not in captured.out
     assert captured.err == ""
+
+
+def test_main_cli_json_output_does_not_persist_across_invocations(capsys):
+    """Ensure that --json only applies to the invocation that specifies it."""
+    exit_code_json = orchestrate.main_cli(
+        [
+            "--json",
+            "--nowelcome",
+            "CountCommits",
+            "--count",
+            "0",
+        ],
+    )
+    first_output = capsys.readouterr()
+    assert exit_code_json == 0
+    assert first_output.err == ""
+    parsed_json = json.loads(first_output.out)
+    assert parsed_json["outcome"] is True
+
+    exit_code_text = orchestrate.main_cli(
+        [
+            "--nowelcome",
+            "CountCommits",
+            "--count",
+            "0",
+        ],
+    )
+    second_output = capsys.readouterr()
+    assert exit_code_text == 0
+    assert second_output.err == ""
+    assert not second_output.out.lstrip().startswith("{")
+    assert "commit" in second_output.out.lower()
+
+    exit_code_json_again = orchestrate.main_cli(
+        [
+            "--json",
+            "--nowelcome",
+            "CountCommits",
+            "--count",
+            "0",
+        ],
+    )
+    third_output = capsys.readouterr()
+    assert exit_code_json_again == 0
+    assert third_output.err == ""
+    assert json.loads(third_output.out)["outcome"] is True
