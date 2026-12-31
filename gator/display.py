@@ -1,6 +1,7 @@
 """Display output for GatorGrader's command-line interface."""
 
 from rich.console import Console
+from rich.text import Text
 
 from gator import constants
 from gator.exceptions import (
@@ -11,23 +12,37 @@ from gator.exceptions import (
 
 console = Console()
 
-_ASCII_MARKERS = str.maketrans(
-    {
-        constants.markers.Checkmark: "OK",
-        constants.markers.Xmark: "FAIL",
-        constants.markers.Arrow: "->",
-    }
-)
+
+def _fallback_status(text, encoding):
+    """Replace report prefixes only and escape unencodable user text."""
+    marker, space, body = text.partition(" ")
+    if marker == constants.markers.Checkmark:
+        marker = "OK"
+    elif marker == constants.markers.Xmark:
+        marker = "FAIL"
+        indent = f"\n{constants.markers.Tab}"
+        description, arrow, diagnostic = body.rpartition(
+            f"{indent}{constants.markers.Arrow} "
+        )
+        if arrow:
+            body = f"{description}{indent}-> {diagnostic}"
+    text = marker + space + body
+    return Text(text.encode(encoding, "backslashreplace").decode(encoding))
 
 
 def _print_status(text):
-    """Use ASCII markers if the current output stream cannot print the symbols."""
-    if isinstance(text, str) and not text.isascii():
+    """Keep ASCII reports and encoding fallbacks literal during Rich rendering."""
+    if isinstance(text, str) and text.isascii():
+        # Emoji aliases in JSON must not introduce unencodable characters.
+        text = Text(text)
+    elif isinstance(text, str):
         encoding = getattr(console.file, "encoding", None) or "ascii"
         try:
             text.encode(encoding)
-        except (UnicodeEncodeError, LookupError):
-            text = text.translate(_ASCII_MARKERS)
+        except UnicodeEncodeError:
+            text = _fallback_status(text, encoding)
+        except LookupError:
+            text = _fallback_status(text, "ascii")
     console.print(text)
 
 
