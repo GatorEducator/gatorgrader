@@ -183,8 +183,12 @@ def get_first_minimum_value_deep(input_dictionary):
     return get_first_value_deep(input_dictionary, min)
 
 
-def is_json(potential_json):
-    """Determine if a string is in JSON format."""
+def is_json(potential_json: str | bytes | bytearray) -> bool:
+    """Return True if the input is a valid JSON string, bytes, or bytearray."""
+    # json.loads raises TypeError for non-string-like inputs; this
+    # predicate should answer the question instead of raising
+    if not isinstance(potential_json, (str, bytes, bytearray)):
+        return False
     try:
         json.loads(potential_json)
     except ValueError:

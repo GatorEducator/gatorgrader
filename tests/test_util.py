@@ -5,6 +5,8 @@ import os
 import sys
 from unittest.mock import patch
 
+import pytest
+
 from gator import constants, files, util
 
 VERIFIED = True
@@ -140,6 +142,25 @@ def test_json_detection_not_found():
     not_dictionary = "Command\nNot\nFound\n"
     is_valid_json = util.is_json(not_dictionary)
     assert is_valid_json is False
+
+
+@pytest.mark.parametrize(
+    "potential_json,expected",
+    [
+        (None, False),
+        (3, False),
+        (["a"], False),
+        ({"a": "b"}, False),
+        ("", False),
+        ("{not json", False),
+        ('{"a": "b"}', True),
+        ("[1, 2]", True),
+        (b'{"a": "b"}', True),
+    ],
+)
+def test_json_detection_handles_input_types(potential_json, expected):
+    """Check that JSON detection handles non-strings without raising."""
+    assert util.is_json(potential_json) is expected
 
 
 def test_flatten_dictionary():
