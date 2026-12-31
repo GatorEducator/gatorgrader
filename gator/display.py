@@ -2,6 +2,7 @@
 
 from rich.console import Console
 
+from gator import constants
 from gator.exceptions import (
     InvalidCheckArgumentsError,
     InvalidCheckError,
@@ -10,12 +11,32 @@ from gator.exceptions import (
 
 console = Console()
 
+_ASCII_MARKERS = str.maketrans(
+    {
+        constants.markers.Checkmark: "OK",
+        constants.markers.Xmark: "FAIL",
+        constants.markers.Arrow: "->",
+    }
+)
+
+
+def _print_status(text):
+    """Use ASCII markers if the current output stream cannot print the symbols."""
+    if isinstance(text, str) and not text.isascii():
+        encoding = getattr(console.file, "encoding", None) or "ascii"
+        try:
+            text.encode(encoding)
+        except (UnicodeEncodeError, LookupError):
+            text = text.translate(_ASCII_MARKERS)
+    console.print(text)
+
 
 def welcome_message():
     """Display a welcome message."""
     console.print()
-    console.print(
-        "✔ GatorGrader: Automatically Check the Files of Programmers and Writers"
+    _print_status(
+        f"{constants.markers.Checkmark} GatorGrader: "
+        "Automatically Check the Files of Programmers and Writers"
     )
     console.print("https://github.com/GatorEducator/gatorgrader")
     console.print()
@@ -53,7 +74,7 @@ def help_reminder():
 
 def message(requested_message):
     """Display any requested message and then a newline."""
-    console.print(requested_message)
+    _print_status(requested_message)
     console.print()
 
 
