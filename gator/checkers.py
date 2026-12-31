@@ -29,8 +29,11 @@ def parse(get_parser, args):
     # FIXME: this is a hacky way to redirect argparse's default printing behavior
     parser.print_usage = lambda _file: None
 
-    # redirect exit reason to msg
-    def exit_raise(_status, message=None):
+    # redirect error exits to the project's invalid-arguments exception,
+    # while keeping argparse's normal zero-status exit for help requests
+    def exit_raise(_status=0, message=None):
+        if _status == 0:
+            raise SystemExit(0)
         raise InvalidCheckArgumentsError(
             args, parser.format_usage(), message, parser.prog
         )

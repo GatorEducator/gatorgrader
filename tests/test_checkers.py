@@ -7,6 +7,8 @@ from unittest.mock import patch
 import pytest
 
 from gator import arguments, checkers
+from gator.checks import check_CountFileLines
+from gator.exceptions import InvalidCheckArgumentsError
 
 
 @pytest.fixture(autouse=True)
@@ -403,3 +405,29 @@ def test_load_check_can_load_internal_check():
     check = checkers.load_check(None, "check_CountCommits")
     assert check is not None
     assert hasattr(check, "act")
+
+
+def test_check_help_after_argument_separator(capsys):
+    """Ensure check help after the separator exits cleanly with status zero."""
+    _, remaining_arguments = arguments.parse(
+        ["CountFileLines", "--", "--help"]
+    )
+    assert remaining_arguments == ["--help"]
+    with pytest.raises(SystemExit) as excinfo:
+        check_CountFileLines.parse(remaining_arguments)
+    assert excinfo.value.code == 0
+    captured = capsys.readouterr()
+    assert "usage: CountFileLines" in captured.out
+    assert "Traceback" not in captured.out + captured.err
+
+
+def test_check_missing_argument_after_separator():
+    """Ensure a real argument error after the separator is still reported."""
+    _, remaining_arguments = arguments.parse(
+        ["CountFileLines", "--", "--file", "example.txt"]
+    )
+    with pytest.raises(InvalidCheckArgumentsError) as excinfo:
+        check_CountFileLines.parse(remaining_arguments)
+    assert excinfo.value.check_name == "CountFileLines"
+    assert excinfo.value.usage
+    assert excinfo.value.error
