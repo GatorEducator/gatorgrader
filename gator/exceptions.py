@@ -7,8 +7,8 @@ class InvalidCheckArgumentsError(Exception):
     def __init__(self, arguments, usage, error, check_name=None):
         """Initialize the InvalidCheckArgumentsError."""
         self.arguments = arguments
-        self.usage = usage.strip()
-        self.error = error.strip()
+        self.usage = usage.strip() if usage else ""
+        self.error = error.strip() if error else ""
         if check_name:
             self.check_name = check_name.strip()
 
