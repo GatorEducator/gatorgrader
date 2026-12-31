@@ -5,6 +5,13 @@ import argparse
 from gator import checkers, invoke
 
 
+def _non_empty_fragment(value):
+    """Return a non-empty fragment, otherwise reject it."""
+    if not value:
+        raise argparse.ArgumentTypeError("fragment must not be empty")
+    return value
+
+
 def get_parser():
     """Get a parser for the arguments provided on the command-line."""
     # create the parser with the default help formatter
@@ -33,7 +40,7 @@ def get_parser():
     # REQUIRED? Yes
     required_group.add_argument(
         "--fragment",
-        type=str,
+        type=_non_empty_fragment,
         metavar="FRAG",
         help="fragment that exists in command output",
         required=True,
