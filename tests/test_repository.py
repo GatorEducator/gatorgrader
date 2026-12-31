@@ -98,3 +98,30 @@ def test_one_commit_in_new_repository(tmpdir):
     # since an empty file was committed, the count should be 1
     commits = repository.get_commits(str(tmpdir))
     assert len(commits) == 1
+
+
+def test_is_git_repository_returns_false_for_missing_path(tmp_path):
+    """Ensure a path that does not exist is not reported as a repository."""
+    missing = tmp_path / "definitely-not-here"
+    assert repository.is_git_repository(str(missing)) is False
+
+
+def test_is_git_repository_returns_false_for_file(tmp_path):
+    """Ensure a file rather than a directory is not reported as a repository."""
+    file_path = tmp_path / "not-a-directory.txt"
+    file_path.write_text("content", encoding="utf-8")
+    assert repository.is_git_repository(str(file_path)) is False
+
+
+def test_get_commits_returns_no_commits_for_missing_path(tmp_path):
+    """Ensure get_commits returns an empty list for a path that does not exist."""
+    missing = tmp_path / "definitely-not-here"
+    assert repository.get_commits(str(missing)) == []
+
+
+def test_commits_greater_than_count_missing_path(tmp_path):
+    """Ensure commit counting handles a path that does not exist."""
+    missing = tmp_path / "definitely-not-here"
+    valid, count = repository.commits_greater_than_count(str(missing), 1)
+    assert valid is False
+    assert count == 0
