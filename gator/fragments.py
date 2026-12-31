@@ -147,6 +147,9 @@ def count_total_words(contents):
 
 def count_specified_fragment(contents, fragment):
     """Count the specified string fragment in the string contents."""
+    # an empty fragment would match between every character, so count zero
+    if not fragment:
+        return constants.codes.No_Words
     fragment_count = contents.count(fragment)
     return fragment_count
 

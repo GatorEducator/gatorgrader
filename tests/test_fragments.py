@@ -406,6 +406,11 @@ def test_chosen_fragment_many(writing_string, chosen_fragment, expected_count):
     )
 
 
+def test_empty_fragment_counts_zero():
+    """Check that an empty fragment counts zero matches."""
+    assert fragments.count_specified_fragment("a = 1\nb = 2\n", "") == 0
+
+
 @pytest.mark.parametrize(
     "writing_string,expected_count",
     [

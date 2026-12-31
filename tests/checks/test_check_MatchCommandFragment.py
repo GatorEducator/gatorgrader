@@ -18,6 +18,16 @@ from gator.checks import check_MatchCommandFragment
         ([]),
         (["--countWRONG", "5"]),
         (["--count", "5", "--fragmentWRONG", "hi"]),
+        (
+            [
+                "--command",
+                "echo hello",
+                "--count",
+                "5",
+                "--fragment",
+                "",
+            ]
+        ),
         (["--count", "5", "--fragmentWRONG", "hi", "--exact"]),
         (["--count", "5", "--exactWRONG"]),
         (["--exact"]),
@@ -195,3 +205,24 @@ def test_act_produces_output(commandline_arguments, expected_result, load_check)
             assert report.get_result()["diagnostic"] == ""
         else:
             assert report.get_result()["diagnostic"] != ""
+
+
+def test_empty_fragment_is_rejected(capsys):
+    """Check that an empty fragment produces the standard usage error."""
+    args = [
+        "--command",
+        "echo hello",
+        "--count",
+        "5",
+        "--fragment",
+        "",
+    ]
+    with pytest.raises(InvalidCheckArgumentsError) as excinfo:
+        check_MatchCommandFragment.parse(args)
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert captured.out == ""
+    assert excinfo.value.check_name == "MatchCommandFragment"
+    assert excinfo.value.usage
+    assert "--fragment" in excinfo.value.error
+    assert "fragment must not be empty" in excinfo.value.error
